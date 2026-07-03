@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Dashboard - Citizen Services</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"/>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet"/>
+    <link th:href="@{/css/style.css}" rel="stylesheet"/>
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary fixed-top shadow">
+    <div class="container-fluid">
+        <a class="navbar-brand fw-bold" href="/dashboard">
+            <i class="bi bi-building me-2"></i>Citizen Services Portal
+        </a>
+        <div class="ms-auto d-flex align-items-center gap-3">
+            <span class="text-white-50 small" sec:authentication="name">Username</span>
+            <a th:href="@{/logout}" class="btn btn-outline-light btn-sm">
+                <i class="bi bi-box-arrow-right me-1"></i>Logout
+            </a>
+        </div>
+    </div>
+</nav>
+
+<div class="d-flex" style="margin-top:56px;">
+    <!-- Sidebar -->
+    <nav class="bg-dark text-white sidebar" style="width:240px;min-height:calc(100vh - 56px);position:fixed;">
+        <ul class="nav flex-column p-2 pt-3">
+            <li class="nav-item">
+                <a class="nav-link text-white active" th:href="@{/dashboard}">
+                    <i class="bi bi-speedometer2 me-2"></i>Dashboard
+                </a>
+            </li>
+            <sec:authorize access="hasRole('CITIZEN')">
+            <li class="nav-item mt-2"><div class="text-uppercase text-muted small px-2 mb-1" style="font-size:0.7rem;">MY SERVICES</div></li>
+            <li><a class="nav-link text-white" th:href="@{/services}"><i class="bi bi-file-earmark-text me-2"></i>My Applications</a></li>
+            <li><a class="nav-link text-white" th:href="@{/services/new}"><i class="bi bi-plus-circle me-2"></i>New Application</a></li>
+            <li><a class="nav-link text-white" th:href="@{/grievances}"><i class="bi bi-exclamation-triangle me-2"></i>My Grievances</a></li>
+            <li><a class="nav-link text-white" th:href="@{/grievances/new}"><i class="bi bi-megaphone me-2"></i>File Grievance</a></li>
+            <li><a class="nav-link text-white" th:href="@{/profile}"><i class="bi bi-person-circle me-2"></i>My Profile</a></li>
+            </sec:authorize>
+            <sec:authorize access="hasAnyRole('SERVICE_OFFICER','VERIFICATION_OFFICER','DEPARTMENT_HEAD','GRIEVANCE_OFFICER','ADMIN')">
+            <li class="nav-item mt-2"><div class="text-uppercase text-muted small px-2 mb-1" style="font-size:0.7rem;">MANAGEMENT</div></li>
+            <li><a class="nav-link text-white" th:href="@{/officer/citizens}"><i class="bi bi-people me-2"></i>Citizens</a></li>
+            <li><a class="nav-link text-white" th:href="@{/services}"><i class="bi bi-file-earmark-check me-2"></i>Applications</a></li>
+            <li><a class="nav-link text-white" th:href="@{/workflow}"><i class="bi bi-diagram-3 me-2"></i>Workflow</a></li>
+            <li><a class="nav-link text-white" th:href="@{/grievances}"><i class="bi bi-flag me-2"></i>Grievances</a></li>
+            </sec:authorize>
+            <sec:authorize access="hasAnyRole('DEPARTMENT_HEAD','ADMIN')">
+            <li class="nav-item mt-2"><div class="text-uppercase text-muted small px-2 mb-1" style="font-size:0.7rem;">ANALYTICS</div></li>
+            <li><a class="nav-link text-white" th:href="@{/analytics}"><i class="bi bi-bar-chart me-2"></i>Analytics & SLA</a></li>
+            </sec:authorize>
+        </ul>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="flex-grow-1 p-4" style="margin-left:240px;">
+
+        <!-- Flash messages -->
+        <div th:if="${success}" class="alert alert-success alert-dismissible fade show">
+            <i class="bi bi-check-circle me-2"></i><span th:text="${success}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+
+        <!-- Page title -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h4 class="fw-bold mb-1">Dashboard</h4>
+                <p class="text-muted small mb-0">Welcome to the Citizen Services & Grievance Redressal System</p>
+            </div>
+            <div class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-2">
+                <i class="bi bi-calendar3 me-1"></i>
+                <span th:text="${#temporals.format(#temporals.createNow(), 'dd MMM yyyy')}">Today</span>
+            </div>
+        </div>
+
+        <!-- Officer stats -->
+        <div th:if="${isOfficer}" class="row g-3 mb-4">
+            <div class="col-sm-6 col-xl-3">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <p class="text-muted small mb-1">Total Citizens</p>
+                                <h3 class="fw-bold text-primary mb-0" th:text="${totalCitizens}">0</h3>
+                            </div>
+                            <div class="stat-icon bg-primary-subtle rounded-circle d-flex align-items-center justify-content-center" style="width:48px;height:48px;">
+                                <i class="bi bi-people text-primary fs-5"></i>
+                            </div>
+                        </div>
+                        <div class="mt-2 small text-muted">
+                            <span class="text-success" th:text="${verifiedCitizens}">0</span> verified,
+                            <span class="text-warning" th:text="${pendingVerifications}">0</span> pending
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-xl-3">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <p class="text-muted small mb-1">Service Requests</p>
+                                <h3 class="fw-bold text-success mb-0" th:text="${totalRequests}">0</h3>
+                            </div>
+                            <div class="stat-icon bg-success-subtle rounded-circle d-flex align-items-center justify-content-center" style="width:48px;height:48px;">
+                                <i class="bi bi-file-earmark-check text-success fs-5"></i>
+                            </div>
+                        </div>
+                        <div class="mt-2 small text-muted">
+                            <span class="text-warning" th:text="${pendingRequests}">0</span> pending,
+                            <span class="text-success" th:text="${approvedRequests}">0</span> approved
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-xl-3">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <p class="text-muted small mb-1">Grievances</p>
+                                <h3 class="fw-bold text-warning mb-0" th:text="${totalGrievances}">0</h3>
+                            </div>
+                            <div class="stat-icon bg-warning-subtle rounded-circle d-flex align-items-center justify-content-center" style="width:48px;height:48px;">
+                                <i class="bi bi-exclamation-triangle text-warning fs-5"></i>
+                            </div>
+                        </div>
+                        <div class="mt-2 small text-muted">
+                            <span class="text-danger" th:text="${openGrievances}">0</span> open,
+                            <span class="text-success" th:text="${resolvedGrievances}">0</span> resolved
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-xl-3">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <p class="text-muted small mb-1">Under Review</p>
+                                <h3 class="fw-bold text-info mb-0" th:text="${underReviewRequests}">0</h3>
+                            </div>
+                            <div class="stat-icon bg-info-subtle rounded-circle d-flex align-items-center justify-content-center" style="width:48px;height:48px;">
+                                <i class="bi bi-hourglass-split text-info fs-5"></i>
+                            </div>
+                        </div>
+                        <div class="mt-2 small text-muted">
+                            <span th:text="${inProgressGrievances}">0</span> grievances in progress
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Officer recent tables -->
+        <div th:if="${isOfficer}" class="row g-4">
+            <div class="col-lg-6">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-white border-bottom d-flex justify-content-between">
+                        <span class="fw-semibold">Recent Applications</span>
+                        <a th:href="@{/services}" class="small text-primary">View all</a>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0 small">
+                                <thead class="table-light"><tr>
+                                    <th>ID</th><th>Service</th><th>Status</th>
+                                </tr></thead>
+                                <tbody>
+                                <tr th:each="req : ${recentRequests}">
+                                    <td><a th:href="@{/services/{id}(id=${req.requestId})}" th:text="'#'+${req.requestId}"></a></td>
+                                    <td th:text="${req.serviceType}"></td>
+                                    <td>
+                                        <span th:class="${'badge ' + (req.requestStatus.name() == 'APPROVED' ? 'bg-success' : req.requestStatus.name() == 'REJECTED' ? 'bg-danger' : req.requestStatus.name() == 'UNDER_REVIEW' ? 'bg-warning text-dark' : 'bg-secondary')}"
+                                              th:text="${req.requestStatus}"></span>
+                                    </td>
+                                </tr>
+                                <tr th:if="${#lists.isEmpty(recentRequests)}">
+                                    <td colspan="3" class="text-center text-muted py-3">No recent requests</td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-white border-bottom d-flex justify-content-between">
+                        <span class="fw-semibold">Recent Grievances</span>
+                        <a th:href="@{/grievances}" class="small text-primary">View all</a>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0 small">
+                                <thead class="table-light"><tr>
+                                    <th>ID</th><th>Subject</th><th>Status</th>
+                                </tr></thead>
+                                <tbody>
+                                <tr th:each="g : ${recentGrievances}">
+                                    <td><a th:href="@{/grievances/{id}(id=${g.grievanceId})}" th:text="'#'+${g.grievanceId}"></a></td>
+                                    <td th:text="${#strings.abbreviate(g.subject, 30)}"></td>
+                                    <td>
+                                        <span th:class="${'badge ' + (g.grievanceStatus.name() == 'RESOLVED' ? 'bg-success' : g.grievanceStatus.name() == 'CLOSED' ? 'bg-secondary' : g.grievanceStatus.name() == 'IN_PROGRESS' ? 'bg-warning text-dark' : g.grievanceStatus.name() == 'ASSIGNED' ? 'bg-info' : 'bg-danger')}"
+                                              th:text="${g.grievanceStatus}"></span>
+                                    </td>
+                                </tr>
+                                <tr th:if="${#lists.isEmpty(recentGrievances)}">
+                                    <td colspan="3" class="text-center text-muted py-3">No grievances</td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Citizen dashboard -->
+        <div th:if="${!isOfficer}">
+            <!-- Citizen profile card -->
+            <div th:if="${citizen}" class="card border-0 shadow-sm mb-4">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-auto">
+                            <div class="rounded-circle bg-primary d-flex align-items-center justify-content-center text-white fw-bold" style="width:64px;height:64px;font-size:1.5rem;">
+                                <span th:text="${#strings.substring(citizen.fullName,0,1).toUpperCase()}">A</span>
+                            </div>
+                        </div>
+                        <div class="col">
+                            <h5 class="mb-1 fw-bold" th:text="${citizen.fullName}">Name</h5>
+                            <p class="text-muted mb-1 small" th:text="${citizen.email}">email</p>
+                            <p class="text-muted mb-0 small">
+                                <i class="bi bi-geo-alt me-1"></i><span th:text="${citizen.district}">District</span>
+                                &nbsp;|&nbsp; ID: <span th:text="${citizen.nationalIdNumber}">ID</span>
+                            </p>
+                        </div>
+                        <div class="col-auto">
+                            <span th:class="${'badge fs-6 ' + (citizen.verificationStatus.name() == 'VERIFIED' ? 'bg-success' : citizen.verificationStatus.name() == 'REJECTED' ? 'bg-danger' : 'bg-warning text-dark')}"
+                                  th:text="${citizen.verificationStatus}">STATUS</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick actions -->
+            <div class="row g-3 mb-4">
+                <div class="col-md-4">
+                    <a th:href="@{/services/new}" class="card border-0 shadow-sm text-decoration-none h-100">
+                        <div class="card-body text-center py-4">
+                            <i class="bi bi-plus-circle-fill text-primary fs-1 mb-3"></i>
+                            <h6 class="fw-semibold">Apply for Certificate</h6>
+                            <p class="text-muted small mb-0">Birth, Income, Caste, Domicile & more</p>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-md-4">
+                    <a th:href="@{/grievances/new}" class="card border-0 shadow-sm text-decoration-none h-100">
+                        <div class="card-body text-center py-4">
+                            <i class="bi bi-megaphone-fill text-warning fs-1 mb-3"></i>
+                            <h6 class="fw-semibold">File a Grievance</h6>
+                            <p class="text-muted small mb-0">Report issues & track resolution</p>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-md-4">
+                    <a th:href="@{/services}" class="card border-0 shadow-sm text-decoration-none h-100">
+                        <div class="card-body text-center py-4">
+                            <i class="bi bi-search text-success fs-1 mb-3"></i>
+                            <h6 class="fw-semibold">Track Application</h6>
+                            <p class="text-muted small mb-0">Check status of your applications</p>
+                        </div>
+                    </a>
+                </div>
+            </div>
+
+            <!-- My recent requests -->
+            <div class="row g-4">
+                <div class="col-lg-6">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-header bg-white border-bottom d-flex justify-content-between">
+                            <span class="fw-semibold">My Recent Applications</span>
+                            <a th:href="@{/services}" class="small text-primary">View all</a>
+                        </div>
+                        <div class="card-body p-0">
+                            <table class="table table-hover mb-0 small">
+                                <thead class="table-light"><tr><th>Service</th><th>Date</th><th>Status</th></tr></thead>
+                                <tbody>
+                                <tr th:each="r : ${myRequests}">
+                                    <td><a th:href="@{/services/{id}(id=${r.requestId})}" th:text="${r.serviceType}"></a></td>
+                                    <td th:text="${r.submissionDate}"></td>
+                                    <td><span th:class="${'badge ' + (r.requestStatus.name() == 'APPROVED' ? 'bg-success' : r.requestStatus.name() == 'REJECTED' ? 'bg-danger' : 'bg-warning text-dark')}" th:text="${r.requestStatus}"></span></td>
+                                </tr>
+                                <tr th:if="${#lists.isEmpty(myRequests)}">
+                                    <td colspan="3" class="text-center text-muted py-3">No applications yet. <a th:href="@{/services/new}">Apply now</a></td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-header bg-white border-bottom d-flex justify-content-between">
+                            <span class="fw-semibold">My Grievances</span>
+                            <a th:href="@{/grievances}" class="small text-primary">View all</a>
+                        </div>
+                        <div class="card-body p-0">
+                            <table class="table table-hover mb-0 small">
+                                <thead class="table-light"><tr><th>Subject</th><th>Date</th><th>Status</th></tr></thead>
+                                <tbody>
+                                <tr th:each="g : ${myGrievances}">
+                                    <td><a th:href="@{/grievances/{id}(id=${g.grievanceId})}" th:text="${#strings.abbreviate(g.subject,25)}"></a></td>
+                                    <td th:text="${g.filedDate}"></td>
+                                    <td><span th:class="${'badge ' + (g.grievanceStatus.name() == 'RESOLVED' ? 'bg-success' : g.grievanceStatus.name() == 'CLOSED' ? 'bg-secondary' : 'bg-warning text-dark')}" th:text="${g.grievanceStatus}"></span></td>
+                                </tr>
+                                <tr th:if="${#lists.isEmpty(myGrievances)}">
+                                    <td colspan="3" class="text-center text-muted py-3">No grievances filed.</td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

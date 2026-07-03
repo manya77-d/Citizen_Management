@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>File Grievance</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"/>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet"/>
+</head>
+<body>
+<nav class="navbar navbar-dark bg-primary fixed-top shadow">
+    <div class="container-fluid">
+        <a class="navbar-brand fw-bold" href="/dashboard"><i class="bi bi-building me-2"></i>Citizen Services Portal</a>
+        <div class="ms-auto"><a th:href="@{/logout}" class="btn btn-outline-light btn-sm">Logout</a></div>
+    </div>
+</nav>
+<div class="d-flex" style="margin-top:56px;">
+    <nav class="bg-dark sidebar" style="width:240px;min-height:calc(100vh - 56px);position:fixed;">
+        <ul class="nav flex-column p-2 pt-3">
+            <li><a class="nav-link text-white" th:href="@{/dashboard}"><i class="bi bi-speedometer2 me-2"></i>Dashboard</a></li>
+            <li><a class="nav-link text-white" th:href="@{/services}"><i class="bi bi-file-earmark-text me-2"></i>My Applications</a></li>
+            <li><a class="nav-link text-white" th:href="@{/services/new}"><i class="bi bi-plus-circle me-2"></i>New Application</a></li>
+            <li><a class="nav-link text-white" th:href="@{/grievances}"><i class="bi bi-exclamation-triangle me-2"></i>My Grievances</a></li>
+            <li><a class="nav-link text-white active" th:href="@{/grievances/new}"><i class="bi bi-megaphone me-2"></i>File Grievance</a></li>
+            <li><a class="nav-link text-white" th:href="@{/profile}"><i class="bi bi-person-circle me-2"></i>My Profile</a></li>
+        </ul>
+    </nav>
+    <div class="flex-grow-1 p-4" style="margin-left:240px;">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <nav aria-label="breadcrumb" class="mb-3">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a th:href="@{/dashboard}">Dashboard</a></li>
+                        <li class="breadcrumb-item"><a th:href="@{/grievances}">Grievances</a></li>
+                        <li class="breadcrumb-item active">File Grievance</li>
+                    </ol>
+                </nav>
+
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-warning text-dark py-3">
+                        <h5 class="mb-0"><i class="bi bi-megaphone me-2"></i>File a Grievance</h5>
+                        <small>Submit your complaint or grievance for resolution</small>
+                    </div>
+                    <div class="card-body p-4">
+                        <form th:action="@{/grievances/submit}" th:object="${grievance}" method="post">
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">Department *</label>
+                                <select th:field="*{department}" class="form-select" required>
+                                    <option value="">-- Select Department --</option>
+                                    <option th:each="dept : ${departments}" th:value="${dept}" th:text="${dept}"></option>
+                                </select>
+                                <div class="text-danger small" th:if="${#fields.hasErrors('department')}" th:errors="*{department}"></div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">Subject *</label>
+                                <input type="text" th:field="*{subject}" class="form-control"
+                                       placeholder="Brief subject of your grievance" required/>
+                                <div class="text-danger small" th:if="${#fields.hasErrors('subject')}" th:errors="*{subject}"></div>
+                            </div>
+                            <div class="mb-4">
+                                <label class="form-label fw-semibold">Description *</label>
+                                <textarea th:field="*{description}" class="form-control" rows="5"
+                                          placeholder="Describe your grievance in detail. Include relevant dates, reference numbers, and any previous attempts to resolve this issue." required></textarea>
+                            </div>
+                            <div class="alert alert-warning d-flex gap-2 mb-4">
+                                <i class="bi bi-exclamation-triangle flex-shrink-0 mt-1"></i>
+                                <div class="small">Your grievance will be acknowledged within <strong>48 hours</strong> and resolved within <strong>30 working days</strong>. False or frivolous complaints may lead to action.</div>
+                            </div>
+                            <div class="d-flex gap-2">
+                                <button type="submit" class="btn btn-warning px-4">
+                                    <i class="bi bi-send me-2"></i>Submit Grievance
+                                </button>
+                                <a th:href="@{/grievances}" class="btn btn-outline-secondary">Cancel</a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

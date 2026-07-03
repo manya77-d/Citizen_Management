@@ -1,0 +1,313 @@
+/* ===================================
+   Citizen Services - Custom Styles
+   =================================== */
+
+/* Root variables */
+:root {
+  --gov-blue: #1a4fa0;
+  --gov-blue-light: #2563eb;
+  --gov-teal: #0f766e;
+  --gov-saffron: #f97316;
+  --sidebar-width: 240px;
+}
+
+/* Body & Layout */
+body {
+  background-color: #f1f5f9;
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  font-size: 0.925rem;
+}
+
+/* Navbar */
+.navbar-gov {
+  background: linear-gradient(135deg, var(--gov-blue), var(--gov-blue-light));
+  border-bottom: 3px solid var(--gov-saffron);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+}
+
+.navbar-gov .navbar-brand {
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+}
+
+.navbar-gov .nav-link {
+  color: rgba(255,255,255,0.85) !important;
+  font-size: 0.875rem;
+  padding: 0.4rem 0.75rem;
+  border-radius: 6px;
+  transition: background 0.2s;
+}
+
+.navbar-gov .nav-link:hover {
+  background: rgba(255,255,255,0.15);
+  color: #fff !important;
+}
+
+/* Sidebar */
+.sidebar {
+  position: sticky;
+  top: 56px;
+  height: calc(100vh - 56px);
+  overflow-y: auto;
+  background: #fff;
+  border-right: 1px solid #e2e8f0;
+  box-shadow: 2px 0 4px rgba(0,0,0,0.04);
+  padding-top: 1rem;
+  padding-bottom: 2rem;
+}
+
+.sidebar .nav-link {
+  color: #475569;
+  border-radius: 8px;
+  margin: 1px 8px;
+  padding: 0.5rem 0.875rem;
+  font-size: 0.875rem;
+  transition: all 0.15s ease;
+}
+
+.sidebar .nav-link:hover {
+  background: #eff6ff;
+  color: var(--gov-blue);
+}
+
+.sidebar .nav-link.active {
+  background: linear-gradient(90deg, #eff6ff, #dbeafe);
+  color: var(--gov-blue);
+  font-weight: 600;
+  border-left: 3px solid var(--gov-blue);
+}
+
+.sidebar .nav-link i {
+  width: 20px;
+  text-align: center;
+  margin-right: 6px;
+}
+
+.sidebar-heading {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #94a3b8;
+  padding: 0.75rem 1.2rem 0.25rem;
+}
+
+/* Cards */
+.card {
+  border-radius: 12px;
+  transition: box-shadow 0.2s;
+}
+
+.card:hover {
+  box-shadow: 0 4px 20px rgba(0,0,0,0.09) !important;
+}
+
+.card-header {
+  border-radius: 12px 12px 0 0 !important;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+/* Stat Cards */
+.stat-card {
+  border-radius: 12px;
+  border: none;
+}
+
+.stat-card .icon-box {
+  width: 52px;
+  height: 52px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.3rem;
+}
+
+/* Badges */
+.badge {
+  font-weight: 500;
+  letter-spacing: 0.3px;
+  padding: 0.35em 0.7em;
+}
+
+/* Tables */
+.table thead th {
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #64748b;
+  border-bottom: 2px solid #e2e8f0;
+}
+
+.table tbody tr {
+  border-bottom: 1px solid #f8fafc;
+  transition: background 0.1s;
+}
+
+.table-hover tbody tr:hover {
+  background-color: #f8fafc;
+}
+
+/* Buttons */
+.btn {
+  border-radius: 8px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  padding: 0.4rem 1rem;
+}
+
+.btn-primary {
+  background: var(--gov-blue);
+  border-color: var(--gov-blue);
+}
+
+.btn-primary:hover {
+  background: var(--gov-blue-light);
+  border-color: var(--gov-blue-light);
+}
+
+.btn-sm {
+  padding: 0.3rem 0.75rem;
+  font-size: 0.8rem;
+}
+
+/* Forms */
+.form-control, .form-select {
+  border-radius: 8px;
+  border-color: #e2e8f0;
+  font-size: 0.9rem;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.form-control:focus, .form-select:focus {
+  border-color: var(--gov-blue-light);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+.form-label {
+  font-size: 0.85rem;
+  color: #374151;
+  margin-bottom: 0.35rem;
+}
+
+/* Alerts */
+.alert {
+  border-radius: 10px;
+  font-size: 0.9rem;
+}
+
+/* Login Page */
+.login-wrapper {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #1e3a8a 0%, #1a4fa0 50%, #0f766e 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+.login-card {
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 25px 60px rgba(0,0,0,0.25);
+  overflow: hidden;
+  max-width: 460px;
+  width: 100%;
+}
+
+.login-header {
+  background: linear-gradient(135deg, var(--gov-blue), var(--gov-blue-light));
+  padding: 2rem;
+  text-align: center;
+  border-bottom: 4px solid var(--gov-saffron);
+}
+
+.login-logo {
+  width: 64px;
+  height: 64px;
+  background: rgba(255,255,255,0.2);
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.8rem;
+  margin-bottom: 0.75rem;
+}
+
+/* Breadcrumb */
+.breadcrumb {
+  font-size: 0.83rem;
+  margin-bottom: 0;
+}
+
+.breadcrumb-item + .breadcrumb-item::before {
+  content: "›";
+  color: #94a3b8;
+}
+
+/* Timeline (for approvals) */
+.timeline {
+  position: relative;
+  padding-left: 1.5rem;
+}
+
+.timeline::before {
+  content: '';
+  position: absolute;
+  left: 8px;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: #e2e8f0;
+}
+
+.timeline-item {
+  position: relative;
+  padding-bottom: 1.25rem;
+}
+
+.timeline-item::before {
+  content: '';
+  position: absolute;
+  left: -1.1rem;
+  top: 5px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--gov-blue);
+  border: 2px solid #fff;
+  box-shadow: 0 0 0 2px var(--gov-blue);
+}
+
+.timeline-item.success::before { background: #22c55e; box-shadow: 0 0 0 2px #22c55e; }
+.timeline-item.danger::before  { background: #ef4444; box-shadow: 0 0 0 2px #ef4444; }
+.timeline-item.warning::before { background: #f59e0b; box-shadow: 0 0 0 2px #f59e0b; }
+
+/* Progress bars */
+.progress {
+  border-radius: 999px;
+  background: #f1f5f9;
+}
+
+/* Scrollbar */
+.sidebar::-webkit-scrollbar { width: 4px; }
+.sidebar::-webkit-scrollbar-track { background: transparent; }
+.sidebar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+
+/* Utility */
+.text-gov-blue { color: var(--gov-blue); }
+.bg-gov-blue { background-color: var(--gov-blue); }
+.border-gov-blue { border-color: var(--gov-blue) !important; }
+
+/* Responsive tweaks */
+@media (max-width: 768px) {
+  .sidebar {
+    position: relative;
+    height: auto;
+    top: 0;
+    border-right: none;
+    border-bottom: 1px solid #e2e8f0;
+  }
+}

@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Register - Citizen Services Portal</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"/>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet"/>
+    <style>
+        body { background: linear-gradient(135deg, #1a237e 0%, #0d47a1 50%, #1565c0 100%); min-height: 100vh; }
+        .reg-card { border-radius: 16px; box-shadow: 0 20px 60px rgba(0,0,0,0.3); }
+        .form-control:focus { border-color: #1565c0; box-shadow: 0 0 0 0.2rem rgba(21,101,192,0.25); }
+        .section-header { background: #f0f4ff; border-left: 4px solid #1565c0; padding: 8px 12px; border-radius: 0 8px 8px 0; margin-bottom: 16px; }
+    </style>
+</head>
+<body class="py-5">
+<div class="container" style="max-width: 640px;">
+    <div class="text-center mb-4">
+        <h4 class="text-white fw-bold"><i class="bi bi-person-plus me-2"></i>Citizen Registration</h4>
+        <p class="text-white-50 small">Create your digital identity on the E-Governance Portal</p>
+    </div>
+
+    <div class="card reg-card border-0">
+        <div class="card-body p-4">
+            <div th:if="${error}" class="alert alert-danger py-2 small">
+                <i class="bi bi-exclamation-circle me-1"></i><span th:text="${error}"></span>
+            </div>
+
+            <form th:action="@{/register}" th:object="${citizen}" method="post" novalidate>
+
+                <div class="section-header mb-3">
+                    <span class="fw-semibold text-primary small"><i class="bi bi-person me-1"></i>Personal Information</span>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-12">
+                        <label class="form-label small fw-semibold">Full Name *</label>
+                        <input type="text" th:field="*{fullName}" class="form-control" placeholder="As per Aadhaar card"/>
+                        <div class="text-danger small" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">National ID (Aadhaar) *</label>
+                        <input type="text" th:field="*{nationalIdNumber}" class="form-control" placeholder="12-digit Aadhaar"/>
+                        <div class="text-danger small" th:if="${#fields.hasErrors('nationalIdNumber')}" th:errors="*{nationalIdNumber}"></div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">Date of Birth *</label>
+                        <input type="date" th:field="*{dateOfBirth}" class="form-control"/>
+                        <div class="text-danger small" th:if="${#fields.hasErrors('dateOfBirth')}" th:errors="*{dateOfBirth}"></div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">Email Address *</label>
+                        <input type="email" th:field="*{email}" class="form-control" placeholder="your@email.com"/>
+                        <div class="text-danger small" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">Phone Number *</label>
+                        <input type="text" th:field="*{phone}" class="form-control" placeholder="10-digit mobile"/>
+                        <div class="text-danger small" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">District *</label>
+                        <select th:field="*{district}" class="form-select">
+                            <option value="">-- Select District --</option>
+                            <option value="Chennai">Chennai</option><option value="Coimbatore">Coimbatore</option><option value="Madurai">Madurai</option>
+                            <option value="Salem">Salem</option><option value="Trichy">Trichy</option><option value="Tirunelveli">Tirunelveli</option>
+                            <option value="Vellore">Vellore</option><option value="Erode">Erode</option><option value="Thoothukudi">Thoothukudi</option>
+                            <option value="Kancheepuram">Kancheepuram</option>
+                        </select>
+                        <div class="text-danger small" th:if="${#fields.hasErrors('district')}" th:errors="*{district}"></div>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label small fw-semibold">Address *</label>
+                        <textarea th:field="*{address}" class="form-control" rows="2" placeholder="Full residential address"></textarea>
+                    </div>
+                </div>
+
+                <div class="section-header mb-3">
+                    <span class="fw-semibold text-primary small"><i class="bi bi-lock me-1"></i>Account Credentials</span>
+                </div>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">Password *</label>
+                        <input type="password" name="password" class="form-control" placeholder="Min 6 characters"/>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">Confirm Password *</label>
+                        <input type="password" name="confirmPassword" class="form-control" placeholder="Repeat password"/>
+                    </div>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary px-4">
+                        <i class="bi bi-person-check me-2"></i>Register
+                    </button>
+                    <a th:href="@{/login}" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left me-1"></i>Back to Login
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
